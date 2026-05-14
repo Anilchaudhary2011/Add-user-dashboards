@@ -1,0 +1,145 @@
+<div class="dashboard">
+  <!-- Header -->
+  <header class="dashboard__header">
+    <div>
+      <h1 class="dashboard__title">User Dashboard</h1>
+      <p class="dashboard__subtitle">
+        Manage your team members and view role distribution in real time.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="openAddUserModal()"
+      [disabled]="isFormLoading"
+    >
+      <span *ngIf="isFormLoading" class="spinner"></span>
+      <span *ngIf="!isFormLoading">+ Add User</span>
+      <span *ngIf="isFormLoading">Loading…</span>
+    </button>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat-card">
+      <span class="stat-card__label">Total Users</span>
+      <span class="stat-card__value">{{ totalUsers }}</span>
+    </div>
+    <div class="stat-card stat-card--admin">
+      <span class="stat-card__label">Admins</span>
+      <span class="stat-card__value">{{ roleDistribution['Admin'] }}</span>
+    </div>
+    <div class="stat-card stat-card--editor">
+      <span class="stat-card__label">Editors</span>
+      <span class="stat-card__value">{{ roleDistribution['Editor'] }}</span>
+    </div>
+    <div class="stat-card stat-card--viewer">
+      <span class="stat-card__label">Viewers</span>
+      <span class="stat-card__value">{{ roleDistribution['Viewer'] }}</span>
+    </div>
+  </section>
+
+  <!-- Main grid: table + chart -->
+  <section class="main-grid">
+    <!-- Table panel -->
+    <div class="panel panel--table">
+      <div class="panel__header">
+        <h2 class="panel__title">Users</h2>
+
+        <div class="panel__filters">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search by name or email"
+            [value]="searchTerm"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+          <select
+            class="form-control"
+            [value]="roleFilter"
+            (change)="onRoleFilterChange($any($event.target).value)"
+          >
+            <option value="">All Roles</option>
+            <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of pagedUsers; trackBy: trackById">
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar">{{ user.name.charAt(0) }}</div>
+                  <span>{{ user.name }}</span>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span [class]="getRoleBadgeClass(user.role)">{{ user.role }}</span>
+              </td>
+            </tr>
+            <tr *ngIf="!pagedUsers.length">
+              <td colspan="3" class="empty-state">
+                No users match your filters.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" *ngIf="filteredUsers.length > pageSize">
+        <button
+          type="button"
+          class="pagination__btn"
+          (click)="goToPage(currentPage - 1)"
+          [disabled]="currentPage === 1"
+        >
+          ‹
+        </button>
+        <button
+          *ngFor="let page of pageNumbers"
+          type="button"
+          class="pagination__btn"
+          [class.is-active]="page === currentPage"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+        <button
+          type="button"
+          class="pagination__btn"
+          (click)="goToPage(currentPage + 1)"
+          [disabled]="currentPage === totalPages"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+
+    <!-- Chart panel -->
+    <div class="panel panel--chart">
+      <div class="panel__header">
+        <h2 class="panel__title">Role Distribution</h2>
+      </div>
+      <div class="chart-container">
+        <div *ngIf="isChartLoading" class="chart-loading">
+          <div class="spinner spinner--dark"></div>
+          <span>Loading chart…</span>
+        </div>
+        <canvas #chartCanvas></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lazy-loaded modal mounts here -->
+  <ng-container #modalHost></ng-container>
+</div>

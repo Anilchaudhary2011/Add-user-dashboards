@@ -1,0 +1,88 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="user-form-title"
+  >
+    <header class="modal__header">
+      <h2 id="user-form-title" class="modal__title">Add New User</h2>
+      <button
+        type="button"
+        class="modal__close"
+        aria-label="Close"
+        (click)="onCancel()"
+      >
+        ×
+      </button>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal__body" novalidate>
+      <div class="form-field">
+        <label for="name">Full Name</label>
+        <input
+          id="name"
+          type="text"
+          class="form-control"
+          formControlName="name"
+          placeholder="e.g. Anil Choudhary"
+          autocomplete="off"
+          [class.is-invalid]="isInvalid('name')"
+        />
+        <p class="form-error" *ngIf="hasError('name', 'required')">
+          Name is required.
+        </p>
+        <p class="form-error" *ngIf="hasError('name', 'minlength')">
+          Name must be at least 2 characters.
+        </p>
+        <p class="form-error" *ngIf="hasError('name', 'maxlength')">
+          Name must be at most 50 characters.
+        </p>
+      </div>
+
+      <div class="form-field">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          class="form-control"
+          formControlName="email"
+          placeholder="user@company.com"
+          autocomplete="off"
+          [class.is-invalid]="isInvalid('email')"
+        />
+        <p class="form-error" *ngIf="hasError('email', 'required')">
+          Email is required.
+        </p>
+        <p class="form-error" *ngIf="hasError('email', 'email')">
+          Please enter a valid email address.
+        </p>
+      </div>
+
+      <div class="form-field">
+        <label for="role">Role</label>
+        <select
+          id="role"
+          class="form-control"
+          formControlName="role"
+          [class.is-invalid]="isInvalid('role')"
+        >
+          <option value="" disabled>Select a role</option>
+          <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+        </select>
+        <p class="form-error" *ngIf="hasError('role', 'required')">
+          Please select a role.
+        </p>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+          Add User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
